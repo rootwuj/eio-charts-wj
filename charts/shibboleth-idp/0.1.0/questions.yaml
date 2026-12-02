@@ -1,0 +1,24 @@
+categories:
+- CAS
+- Auth Provider
+questions:
+- variable: ldapConfig
+  required: true
+  default: ""
+  type: multiline
+  label: ldap.properties
+  group: "Settings"
+- variable: installExp
+  required: true
+  default: ""
+  type: multiline
+  label: install.exp
+  description: "Edit hostname in install.exp to change the URL of entityID in 'idp-metadata.xml'"
+  group: "Settings"
+- variable: rancherMetadataXml
+  required: true
+  default: ""
+  type: multiline
+  label: rancher-metadata.xml
+  description: "curl --insecure https://<rancher-server>/v1-saml/shibboleth/saml/metadata -o rancher-metadata.xml"
+  group: "Settings"

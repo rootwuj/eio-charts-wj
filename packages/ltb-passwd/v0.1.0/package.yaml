@@ -1,0 +1,5 @@
+url: local
+version: 0.1.0
+workingDir: charts
+# Used as dependency for openldap
+doNotRelease: true

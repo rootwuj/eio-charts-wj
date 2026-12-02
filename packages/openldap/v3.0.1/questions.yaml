@@ -1,0 +1,54 @@
+categories:
+- openLDAP
+- Auth Provider
+questions:
+- variable: replicaCount
+  default: 1
+  type: int
+  min: 1
+  max: 9
+  label: "replicaCount"
+  description: ""
+  group: "Settings"
+- variable: image.repository
+  default: osixia/openldap
+  type: string
+  label: "image.repository"
+  description: ""
+  group: "Settings"
+- variable: image.tag
+  default: "1.5.0"
+  type: string
+  label: "image.tag"
+  description: ""
+  group: "Settings"
+- variable: logLevel
+  default: "info"
+  type: string
+  label: "logLevel"
+  description: "none, error, warning, info (default), debug, trace"
+  group: "Settings"
+## persistence
+- variable: persistence.enable
+  default: true
+  type: boolean
+  label: "Enable persistence volume"
+  description: ""
+  group: "Storage"
+  show_subquestion_if: true
+  subquestions:
+  - variable: persistence.storageClass
+    default: ""
+    type: string
+    label: "persistence.storageClass"
+    description: ""
+  - variable: persistence.existingClaim
+    default: ""
+    type: string
+    label: "persistence.existingClaim"
+    description: ""
+  - variable: persistence.size
+    default: "8Gi"
+    type: string
+    label: "persistence.size"
+    description: ""

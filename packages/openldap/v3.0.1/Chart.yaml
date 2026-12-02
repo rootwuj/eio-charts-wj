@@ -1,0 +1,28 @@
+apiVersion: v2
+appVersion: 2.4.57
+dependencies:
+- name: common
+  repository: file://./charts/common
+  tags:
+  - bitnami-common
+- condition: ltb-passwd.enabled
+  name: ltb-passwd
+  repository: file://./charts/ltb-passwd
+- condition: phpldapadmin.enabled
+  name: phpldapadmin
+  repository: file://./charts/phpldapadmin
+description: Community developed LDAP software
+home: https://www.openldap.org
+icon: https://raw.githubusercontent.com/jp-gouin/helm-openldap/master/logo.png
+keywords:
+- ldap
+- openldap
+- iam-stack
+- high availability
+maintainers:
+- email: jp-gouin@hotmail.fr
+  name: Jean-Philippe Gouin
+name: openldap-stack-ha
+sources:
+- https://github.com/jp-gouin/helm-openldap
+version: 3.0.1

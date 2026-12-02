@@ -1,0 +1,33 @@
+#!/usr/bin/expect -f
+
+set timeout -1
+spawn /shibboleth-identity-provider-3.4.8/bin/install.sh
+
+expect "Source (Distribution) Directory (press <enter> to accept default)"
+send -- "\n"
+
+expect "Installation Directory"
+send -- "\n"
+
+expect "Hostname"
+send -- "shibboleth.tangstone.store\n"
+
+expect "SAML EntityID"
+send -- "\n"
+
+expect "Attribute Scope"
+send -- "\n"
+
+expect "Backchannel PKCS12 Password"
+send -- "StrongPassword\n"
+
+expect "Re-enter password"
+send -- "StrongPassword\n"
+
+expect "Cookie Encryption Key Password"
+send -- "StrongPassword\n"
+
+expect "Re-enter password"
+send -- "StrongPassword\n"
+
+expect eof

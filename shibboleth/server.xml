@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one or more
+  contributor license agreements.  See the NOTICE file distributed with
+  this work for additional information regarding copyright ownership.
+  The ASF licenses this file to You under the Apache License, Version 2.0
+  (the "License"); you may not use this file except in compliance with
+  the License.  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!-- Note:  A "Server" is not itself a "Container", so you may not
+     define subcomponents such as "Valves" at this level.
+     Documentation at /docs/config/server.html
+ -->
+<Server port="8003" shutdown="SHUTDOWN">
+     <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+
+     <!-- APR library loader. Documentation at /docs/apr.html -->
+     <Listener className="org.apache.catalina.core.AprLifecycleListener" SSLEngine="on" />
+     <!-- Prevent memory leaks due to use of particular java/javax APIs-->
+     <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener" />
+     <Listener className="org.apache.catalina.mbeans.GlobalResourcesLifecycleListener" />
+     <Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener" />
+
+     <!-- Global JNDI resources
+     Documentation at /docs/jndi-resources-howto.html
+     -->
+     <GlobalNamingResources>
+     <!-- Editable user database that can also be used by
+     UserDatabaseRealm to authenticate users
+     -->
+     <Resource name="UserDatabase" auth="Container"
+          type="org.apache.catalina.UserDatabase"
+          description="User database that can be updated and saved"
+          factory="org.apache.catalina.users.MemoryUserDatabaseFactory"
+          pathname="conf/tomcat-users.xml" />
+     </GlobalNamingResources>
+
+     <!-- A "Service" is a collection of one or more "Connectors" that share
+     a single "Container" Note:  A "Service" is not itself a "Container",
+     so you may not define subcomponents such as "Valves" at this level.
+     Documentation at /docs/config/service.html
+     -->
+     <Service name="Catalina">
+
+          <Connector port="80" protocol="HTTP/1.1"
+               connectionTimeout="20000"
+               redirectPort="443" />
+
+          <Connector port="443" protocol="org.apache.coyote.http11.Http11NioProtocol"
+               maxThreads="150"
+               SSLEnabled="true"
+               scheme="https"
+               secure="true"
+               clientAuth="want"
+               keystoreFile="/opt/shibboleth-idp/credentials/idp-backchannel.p12"
+               keystorePass="StrongPassword"
+               keystoreType="PKCS12"
+               trustManagerClassName="net.shibboleth.utilities.ssl.TrustAnyCertificate" />
+
+          <Context docBase="/opt/shibboleth-idp/war/idp.war"
+               privileged="true"
+               antiResourceLocking="false"
+               swallowOutput="true">
+
+               <!-- Work around lack of Max-Age support in IE/Edge for Tomcat 8.0.x -->
+               <CookieProcessor alwaysAddExpires="true" />
+
+          </Context>
+
+          <Engine name="Catalina" defaultHost="localhost">
+
+               <Realm className="org.apache.catalina.realm.LockOutRealm">
+
+               <Realm className="org.apache.catalina.realm.UserDatabaseRealm"
+                    resourceName="UserDatabase"/>
+               </Realm>
+
+               <Host name="localhost"  appBase="webapps" unpackWARs="true" autoDeploy="true">
+
+               <Valve className="org.apache.catalina.valves.RemoteIpValve"
+                    protocolHeader="X-Forwarded-Proto"
+                    internalProxies="10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|169\.254\.\d+\.\d+|127\.\d+\.\d+\.\d+|172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+"
+               />
+
+               <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
+                    prefix="localhost_access_log" suffix=".txt"
+                    pattern="%h %l %u %t &quot;%r&quot; %s %b" />
+
+               </Host>
+          </Engine>
+     </Service>
+</Server>

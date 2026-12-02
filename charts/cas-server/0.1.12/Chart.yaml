@@ -1,0 +1,7 @@
+apiVersion: v2
+appVersion: 6.5.6
+description: A Helm chart for CAS SSO Server
+icon: https://apereo.github.io/cas/images/cas_logo.png
+name: cas-server
+type: application
+version: 0.1.12

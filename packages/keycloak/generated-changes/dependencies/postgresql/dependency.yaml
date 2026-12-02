@@ -1,0 +1,3 @@
+workingDir: ""
+url: packages/postgresql/v10.16.2
+doNotRelease: true

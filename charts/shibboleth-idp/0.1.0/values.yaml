@@ -1,0 +1,191 @@
+# Default values for shibboleth-idp.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 1
+
+# docker pull unicon/shibboleth-idp:3.4.3
+image:
+  repository: hxstarrys/shibboleth
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "3.4.8"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+service:
+  ports:
+    http: 80
+    https: 443
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: ""
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  # tls:
+  # # Please setup custom TLS before enable Ingress service
+  # - secretName: chart-example-tls
+  #   hosts:
+  #     - chart-example.local
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Keystore passwords, change if you generated custom IDP resource
+env: []
+
+livenessProbe:
+  tcpSocket:
+    port: 80
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+readinessProbe:
+  tcpSocket:
+    port: 80
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+ldapConfig: |-
+  ####################
+  idp.authn.LDAP.authenticator                   = bindSearchAuthenticator
+
+  ## Connection properties ##
+  ##### Change ldapURl HERE #####
+  idp.authn.LDAP.ldapURL                         = ldap://127.0.0.1:30389
+  idp.authn.LDAP.useStartTLS                     = false
+  idp.authn.LDAP.useSSL                          = false
+  # Time in milliseconds that connects will block
+  #idp.authn.LDAP.connectTimeout                  = PT3S
+  # Time in milliseconds to wait for responses
+  #idp.authn.LDAP.responseTimeout                 = PT3S
+
+  ## SSL configuration, either jvmTrust, certificateTrust, or keyStoreTrust
+  #idp.authn.LDAP.sslConfig                       = certificateTrust
+  ## If using certificateTrust above, set to the trusted certificate's path
+  #idp.authn.LDAP.trustCertificates                = /opt/shibboleth-idp/credentials/ldap-server.crt
+  ## If using keyStoreTrust above, set to the truststore path
+  #idp.authn.LDAP.trustStore                       = /opt/shibboleth-idp/credentials/ldap-server.truststore
+
+  ## Return attributes during authentication
+  idp.authn.LDAP.returnAttributes                 = cn,uid,sn,displayName,givenName,memberOf,entryDN,entryUUID
+
+  ## DN resolution properties ##
+
+  # Search DN resolution, used by anonSearchAuthenticator, bindSearchAuthenticator
+  # for AD: CN=Users,DC=example,DC=org
+  idp.authn.LDAP.baseDN                           = dc=example,dc=org
+  idp.authn.LDAP.subtreeSearch                   = true
+  idp.authn.LDAP.userFilter                       = (&(objectclass=inetOrgPerson)(uid={user}))
+  # bind search configuration
+  # for AD: idp.authn.LDAP.bindDN=adminuser@domain.com
+  idp.authn.LDAP.bindDN                           = cn=admin,dc=example,dc=org
+  idp.authn.LDAP.bindDNCredential                 = admin
+
+  # Format DN resolution, used by directAuthenticator, adAuthenticator
+  # for AD use idp.authn.LDAP.dnFormat=%s@domain.com
+  idp.authn.LDAP.dnFormat                         = uid=%s,dc=example,dc=org
+
+  # LDAP attribute configuration, see attribute-resolver.xml
+  # Note, this likely won't apply to the use of legacy V2 resolver configurations
+  idp.attribute.resolver.LDAP.ldapURL             = %{idp.authn.LDAP.ldapURL}
+  idp.attribute.resolver.LDAP.connectTimeout      = %{idp.authn.LDAP.connectTimeout:PT3S}
+  idp.attribute.resolver.LDAP.responseTimeout     = %{idp.authn.LDAP.responseTimeout:PT3S}
+  idp.attribute.resolver.LDAP.baseDN              = %{idp.authn.LDAP.baseDN:undefined}
+  idp.attribute.resolver.LDAP.bindDN              = %{idp.authn.LDAP.bindDN:undefined}
+  idp.attribute.resolver.LDAP.bindDNCredential    = %{idp.authn.LDAP.bindDNCredential:undefined}
+  idp.attribute.resolver.LDAP.useStartTLS         = %{idp.authn.LDAP.useStartTLS:true}
+  idp.attribute.resolver.LDAP.trustCertificates   = %{idp.authn.LDAP.trustCertificates:undefined}
+  idp.attribute.resolver.LDAP.searchFilter        = (uid=$resolutionContext.principal)
+  idp.attribute.resolver.LDAP.returnAttributes    =%{idp.authn.LDAP.returnAttributes}
+
+installExp: |-
+  #!/usr/bin/expect -f
+  ######################
+  set timeout -1
+  spawn /shibboleth-identity-provider-3.4.8/bin/install.sh
+
+  expect "Source (Distribution) Directory (press <enter> to accept default)"
+  send -- "\n"
+
+  expect "Installation Directory"
+  send -- "\n"
+
+  ######### EDIT HOSTNAME HERE #############
+  expect "Hostname"
+  send -- "shibboleth.tangstone.store\n"
+
+  expect "SAML EntityID"
+  send -- "\n"
+
+  expect "Attribute Scope"
+  send -- "\n"
+
+  expect "Backchannel PKCS12 Password"
+  send -- "StrongPassword\n"
+
+  expect "Re-enter password"
+  send -- "StrongPassword\n"
+
+  expect "Cookie Encryption Key Password"
+  send -- "StrongPassword\n"
+
+  expect "Re-enter password"
+  send -- "StrongPassword\n"
+
+  expect eof
+
+rancherMetadataXml: ""

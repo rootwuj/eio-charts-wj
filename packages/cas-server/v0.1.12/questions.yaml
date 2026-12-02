@@ -1,0 +1,120 @@
+categories:
+- CAS
+- Auth Provider
+questions:
+- variable: image.repository
+  required: true
+  default: "hxstarrys/cas"
+  type: string
+  label: CAS image repository
+  group: "Settings"
+- variable: image.tag
+  required: true
+  default: "6.5.6"
+  type: string
+  label: CAS image tag
+  group: "Settings"
+- variable: bootadminimage.repository
+  required: true
+  default: "apereo/cas-bootadmin-server"
+  type: string
+  label: CAS Boot Admin Server image repository
+  group: "Settings"
+- variable: bootadminimage.tag
+  required: true
+  default: "6.5.6"
+  type: string
+  label: CAS Boot Admin Server image tag
+  group: "Settings"
+- variable: mgmtimage.repository
+  required: true
+  default: "apereo/cas-management"
+  type: string
+  label: CAS Management image repository
+  group: "Settings"
+- variable: mgmtimage.tag
+  required: true
+  default: "6.5.6"
+  type: string
+  label: CAS Management image tag
+  group: "Settings"
+- variable: casServerName
+  required: true
+  default: "cas.example.org"
+  type: string
+  label: CAS Server Name
+  group: "Settings"
+- variable: casMgmtServerName
+  required: true
+  default: "casmgmt.example.org"
+  type: string
+  label: CAS Management Server Name
+  group: "Settings"
+- variable: ldapURL
+  required: false
+  default: "ldap://127.0.0.1:30389"
+  type: string
+  label: LDAP URL
+  group: "Settings"
+- variable: ldapBaseDN
+  required: false
+  default: "dc=example,dc=org"
+  type: string
+  label: LDAP Base DN
+  group: "Settings"
+- variable: ldapBindDN
+  required: false
+  default: "cn=admin,dc=example,dc=org"
+  type: string
+  label: LDAP Bind DN
+  group: "Settings"
+- variable: ldapBindCredential
+  required: false
+  default: "admin"
+  type: string
+  label: LDAP Bind Credential
+  group: "Settings"
+- variable: casAdminUser
+  required: true
+  default: "casuser"
+  type: string
+  label: casAdminUser
+  group: "Passwords"
+- variable: casAdminPassword
+  required: true
+  default: "Mellon"
+  type: password
+  label: casAdminPassword
+  group: "Passwords"
+- variable: bootAdminUser
+  required: true
+  default: "casadmin"
+  type: string
+  label: bootAdminUser
+  group: "Passwords"
+- variable: bootAdminPassword
+  required: true
+  default: "ChangeThisSecretPassword"
+  type: password
+  label: bootAdminPassword
+  group: "Passwords"
+- variable: persistence.enabled
+  required: true
+  default: false
+  type: boolean
+  label: Enable Persistent Volume Claim
+  group: "Storage settings"
+  show_subquestion_if: true
+  subquestions:
+  - variable: persistence.storageClass
+    default: "-"
+    type: string
+    label: storageClass
+    description: "If set to \"-\" or empty string, will disables dynamic provisioning"
+# - variable: casMonitorEndpoints
+#   required: true
+#   type: multiline
+#   label: casMonitorEndpoints
+#   group: Extra Config
+#   default: ""
+#   description: "IP Address lists for localhost"

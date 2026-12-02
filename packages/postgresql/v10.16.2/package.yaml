@@ -1,0 +1,5 @@
+url: local
+version: 10.16.2
+workingDir: charts
+# Dependency for keycloak
+doNotRelease: true

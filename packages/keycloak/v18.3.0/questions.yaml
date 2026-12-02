@@ -1,0 +1,90 @@
+categories:
+- keycloak
+- Auth Provider
+questions:
+## Image settings
+- variable: image.repository
+  required: true
+  default: "quay.io/keycloak/keycloak"
+  type: string
+  label: "keycloak image repository"
+  group: "Image settings"
+- variable: image.tag
+  required: false
+  default: ""
+  type: string
+  label: "keycloak image tag"
+  group: "Image settings"
+## Other settings
+- variable: keycloakUser
+  required: true
+  default: "user"
+  type: string
+  label: "keycloak default user"
+  group: "User setting"
+- variable: keycloakPassword
+  required: true
+  default: "keycloak"
+  type: password
+  label: "keycloak default password"
+  group: "User setting"
+  description: "Default password is 'keycloak'"
+- variable: replicas
+  required: true
+  default: 1
+  type: int
+  min: 1
+  max: 9
+  label: "replicas"
+  group: "Other Settings"
+- variable: clusterDomain
+  required: true
+  default: cluster.local
+  type: string
+  label: "clusterDomain"
+  group: "Other Settings"
+  description: "The internal Kubernetes cluster domain"
+- variable: ingress.enabled
+  required: true
+  default: true
+  type: boolean
+  label: "Enable Ingress"
+  group: "Other Settings"
+  show_subquestion_if: true
+  subquestions:
+  - variable: ingressHost
+    required: false
+    default: ""
+    type: string
+    label: "ingressHost"
+    description: "host of ingress"
+# - variable: postgresql.enabled
+#   required: true
+#   default: false
+#   type: boolean
+#   label: "Enable PostgreSQL"
+#   group: "Other Settings"
+#   show_subquestion_if: true
+#   subquestions:
+#   - variable: postgresql.postgresqlUsername
+#     required: true
+#     default: "keycloak"
+#     type: string
+#     label: "postgresqlUsername"
+#   - variable: postgresql.postgresqlPassword
+#     required: true
+#     default: "keycloak"
+#     type: string
+#     label: "postgresqlPassword"
+#   - variable: postgresql.postgresqlDatabase
+#     required: true
+#     default: "keycloak"
+#     type: string
+#     label: "postgresqlDatabase"
+
+# - variable: ""
+#   required: true
+#   default: ""
+#   type: string
+#   label: ""
+#   group: ""

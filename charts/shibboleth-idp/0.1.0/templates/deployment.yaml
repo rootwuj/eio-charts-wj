@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "shibboleth-idp.fullname" . }}
+  labels:
+    {{- include "shibboleth-idp.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "shibboleth-idp.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "shibboleth-idp.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "shibboleth-idp.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      volumes:
+        - name: shibboleth-idp-ldap-properties
+          configMap:
+            name: {{ include "shibboleth-idp.fullname" . }}-ldap-properties-configmap
+            defaultMode: 0644
+        - name: shibboleth-idp-install-exp
+          configMap:
+            name: {{ include "shibboleth-idp.fullname" . }}-install-exp-configmap
+            defaultMode: 0755
+        - name: shibboleth-rancher-metadata-xml
+          configMap:
+            name: {{ include "shibboleth-idp.fullname" . }}-rancher-metadata-xml-configmap
+            defaultMode: 0644
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{ toYaml .Values.env | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.ports.http }}
+              protocol: TCP
+            - name: https
+              containerPort: {{ .Values.service.ports.https }}
+              protocol: TCP
+          volumeMounts:
+            - name: shibboleth-idp-ldap-properties
+              mountPath: /shibboleth-resource/ldap.properties
+              subPath: ldap.properties
+            - name: shibboleth-idp-install-exp
+              mountPath: /shibboleth-resource/install.exp
+              subPath: install.exp
+            - name: shibboleth-rancher-metadata-xml
+              mountPath: /shibboleth-resource/rancher-metadata.xml
+              subPath: rancher-metadata.xml
+          livenessProbe:
+            {{ toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{ toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
